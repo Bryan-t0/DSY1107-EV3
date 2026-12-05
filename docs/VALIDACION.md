@@ -44,3 +44,8 @@ Los IDs y contadores pertenecen a esta ejecución local; al repetir el guion cam
 4. `scripts/verify-integration.ps1` prueba duplicados, DLT, administración y recuperación. **Detiene temporalmente los tres brokers de este proyecto** y los vuelve a iniciar.
 
 Consultar DEFENSA-EV3.md para explicar por qué estas pruebas demuestran resiliencia, y qué no demuestran.
+
+## Recuperación y validación del 5 de diciembre de 2026
+
+Se recuperó el trabajo local, se publicó en main y se renombró el repositorio a DSY1107-EV3. Maven verify completó 17 pruebas sin fallos; Angular compiló correctamente. La demostración local confirmó creación y aprobación del pedido 8, recepción en auditoría y lag cero en reportes. Ver [capturas y registro de ejecución](evidencias/README.md). AWS/Cognito y las pruebas de caída no se verificaron nuevamente en esta ejecución.
+

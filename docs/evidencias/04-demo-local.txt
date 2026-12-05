@@ -1,0 +1,95 @@
+Pedido #8: creacion y aprobacion recibidas por auditoria.
+
+eventId                              pedidoId tipo            actor         occurredAt
+-------                              -------- ----            -----         ----------
+8d91cd63-8161-4862-a2f4-236ca4a0acf0        8 PEDIDO_APROBADO anonymousUser 05-12-2026 17:46:30
+5b8391f0-1eef-4bd6-a959-8fefff1d25a4        8 PEDIDO_CREADO   anonymousUser 05-12-2026 17:46:28
+
+{
+  "eventosUltimoMinuto": 2,
+  "totalEventos": 13,
+  "eventosPorTipo": {
+    "PEDIDO_APROBADO": 5,
+    "PEDIDO_CREADO": 8
+  },
+  "pedidosObservados": 8,
+  "calculadoEn": "2026-12-05T17:46:39.665730166Z"
+}
+{
+  "groupId": "pedidos360-reporting-v1",
+  "members": 3,
+  "offsets": [
+    {
+      "partition": 0,
+      "lag": 0,
+      "topic": "pedidos.eventos.v1",
+      "committedOffset": 9
+    },
+    {
+      "partition": 1,
+      "lag": 0,
+      "topic": "pedidos.eventos.v1",
+      "committedOffset": 5
+    },
+    {
+      "partition": 2,
+      "lag": 0,
+      "topic": "pedidos.eventos.v1",
+      "committedOffset": 8
+    }
+  ],
+  "state": "Stable"
+}
+{
+  "configs": {
+    "cleanup.policy": "delete",
+    "min.insync.replicas": "2",
+    "retention.ms": "604800000",
+    "segment.ms": "604800000"
+  },
+  "topic": "pedidos.eventos.v1",
+  "partitions": [
+    {
+      "partition": 0,
+      "replicas": [
+        2,
+        3,
+        1
+      ],
+      "isr": [
+        2,
+        3,
+        1
+      ],
+      "leader": 2
+    },
+    {
+      "partition": 1,
+      "replicas": [
+        3,
+        1,
+        2
+      ],
+      "isr": [
+        2,
+        3,
+        1
+      ],
+      "leader": 3
+    },
+    {
+      "partition": 2,
+      "replicas": [
+        1,
+        2,
+        3
+      ],
+      "isr": [
+        2,
+        3,
+        1
+      ],
+      "leader": 1
+    }
+  ]
+}
