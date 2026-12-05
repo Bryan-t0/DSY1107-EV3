@@ -1,0 +1,9 @@
+{
+  "apiUrl": "http://localhost:8080",
+  "reportingUrl": "http://localhost:8083",
+  "auditUrl": "http://localhost:8084",
+  "modoLocal": false,
+  "cognitoDomain": "https://dsy1107-bryant-001.auth.us-east-1.amazoncognito.com",
+  "clientId": "6t8gda2gsqh5h61jk5rgclc55s",
+  "redirectUri": "http://localhost:5173/"
+}

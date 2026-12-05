@@ -6,6 +6,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 @SpringBootTest(properties = {
+  "app.outbox.enabled=false",
   "app.jwt.issuer=https://cognito-idp.us-east-1.amazonaws.com/us-east-1_ZzHU4WlkI",
   "app.jwt.client-id=6t8gda2gsqh5h61jk5rgclc55s",
   "spring.datasource.url=jdbc:h2:mem:testdb",

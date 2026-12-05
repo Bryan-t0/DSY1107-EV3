@@ -122,7 +122,6 @@ public class SecurityConfig {
     return source;
   }
 
-  @Bean
   Converter<Jwt, AbstractAuthenticationToken>
       jwtAuthenticationConverter() {
 

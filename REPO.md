@@ -1,3 +1,5 @@
+> Documento heredado de EA1. Para la estructura, comandos y pipelines de EV3, consultar README.md y docs/ARRANQUE-EV3.md.
+
 # Estructura del repositorio — DSY1107 · EA1
 
 Este documento define **cómo se organiza el repositorio de la Experiencia de Aprendizaje 1**. Respetar esta estructura

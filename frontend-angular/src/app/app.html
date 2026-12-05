@@ -317,6 +317,7 @@
 
     </section>
 
+    <app-analytics *ngIf="esAprobador" [reportingUrl]="reportingUrl" [auditUrl]="auditUrl" [token]="modoLocal ? '' : accessToken" />
   </main>
 
   <section

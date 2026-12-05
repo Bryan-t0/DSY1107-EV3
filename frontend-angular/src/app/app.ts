@@ -1,4 +1,5 @@
-import { Component, OnInit } from '@angular/core';
+import { AnalyticsComponent } from './analytics.component';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -15,7 +16,8 @@ interface Pedido {
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule
+    FormsModule,
+    AnalyticsComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -25,6 +27,8 @@ export class App implements OnInit {
   titulo = 'Pedidos360';
 
   apiUrl = 'http://localhost:8080';
+  reportingUrl = 'http://localhost:8083';
+  auditUrl = 'http://localhost:8084';
 
   // Modo real de autenticación con Cognito
   modoLocal = false;
@@ -53,10 +57,29 @@ export class App implements OnInit {
   error = '';
 
   constructor(
-    private http: HttpClient
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef
   ) {}
 
-  ngOnInit(): void {
+  async ngOnInit(): Promise<void> {
+    try {
+      const response = await fetch('/config.json');
+      if (!response.ok) throw new Error('Configuración no disponible');
+      const config = await response.json();
+      this.apiUrl = config.apiUrl || this.apiUrl;
+      this.reportingUrl = config.reportingUrl || this.reportingUrl;
+      this.auditUrl = config.auditUrl || this.auditUrl;
+      this.cognitoDomain = config.cognitoDomain || this.cognitoDomain;
+      this.clientId = config.clientId || this.clientId;
+      this.redirectUri = config.redirectUri || this.redirectUri;
+      // La demostración sin JWT se habilita explícitamente; no es el modo de despliegue.
+      this.modoLocal = config.modoLocal === true;
+      this.cdr.markForCheck();
+    } catch {
+      this.error = 'No se pudo cargar config.json. Revisa la configuración antes de iniciar sesión.';
+      return;
+    }
+
 
     if (this.modoLocal) {
 
@@ -208,6 +231,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: data => {
+        this.cdr.markForCheck();
 
         this.pedidos =
           data;
@@ -217,6 +241,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error cargando pedidos: ${err.status}`;
@@ -249,6 +274,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: () => {
+        this.cdr.markForCheck();
 
         this.descripcion =
           '';
@@ -263,6 +289,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error creando pedido: ${err.status}`;
@@ -287,6 +314,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: () => {
+        this.cdr.markForCheck();
 
         this.mensaje =
           'Pedido aprobado';
@@ -301,6 +329,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error aprobando pedido: ${err.status}`;
@@ -335,6 +364,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: () => {
+        this.cdr.markForCheck();
 
         this.mensaje =
           'Pedido rechazado';
@@ -349,6 +379,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error rechazando pedido: ${err.status}`;
@@ -386,6 +417,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: () => {
+        this.cdr.markForCheck();
 
         this.mensaje =
           'Pedido actualizado correctamente';
@@ -397,6 +429,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error editando pedido: ${err.status}`;
@@ -428,6 +461,7 @@ export class App implements OnInit {
     ).subscribe({
 
       next: () => {
+        this.cdr.markForCheck();
 
         this.mensaje =
           'Pedido eliminado correctamente';
@@ -439,6 +473,7 @@ export class App implements OnInit {
       },
 
       error: err => {
+        this.cdr.markForCheck();
 
         this.error =
           `Error eliminando pedido: ${err.status}`;
@@ -586,6 +621,7 @@ export class App implements OnInit {
 
       this.error =
         `Error Cognito: ${error}`;
+      this.cdr.markForCheck();
     }
   }
 

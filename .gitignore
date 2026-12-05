@@ -17,3 +17,9 @@ notifications-service/target/
 rabbitmq-admin/target/
 
 .DS_Store
+# EV3: persistencia y evidencia local
+**/target/
+**/.angular/
+**/data/
+**/*.log
+.env

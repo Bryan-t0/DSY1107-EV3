@@ -1,40 +1,28 @@
 package cl.duoc.pedidos360.messaging;
-
 import cl.duoc.pedidos360.model.Pedido;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import cl.duoc.pedidos360.events.PedidoEvent;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Instant;
+import java.util.UUID;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
+import org.springframework.transaction.annotation.*;
 @Service
 public class PedidoEventProducer {
-
-  private static final Logger log =
-      LoggerFactory.getLogger(PedidoEventProducer.class);
-
-  private final RabbitTemplate rabbitTemplate;
-
-  public PedidoEventProducer(RabbitTemplate rabbitTemplate) {
-    this.rabbitTemplate = rabbitTemplate;
-  }
-
-  public void publicar(String tipo, Pedido pedido) {
-
-    String mensaje =
-        tipo
-        + "|id=" + pedido.getId()
-        + "|descripcion=" + pedido.getDescripcion()
-        + "|estado=" + pedido.getEstado();
-
-    rabbitTemplate.convertAndSend(
-        RabbitMessagingConfig.PEDIDOS_EXCHANGE,
-        RabbitMessagingConfig.PEDIDOS_ROUTING_KEY,
-        mensaje
-    );
-
-    log.info(
-        "Evento RabbitMQ publicado: {}",
-        mensaje
-    );
-  }
+    private final OutboxRepository repository;
+    private final ObjectMapper mapper;
+    public PedidoEventProducer(OutboxRepository repository, ObjectMapper mapper) { this.repository=repository; this.mapper=mapper; }
+    @Transactional(propagation=Propagation.MANDATORY)
+    public void publicar(String tipo, Pedido pedido) {
+        var auth=SecurityContextHolder.getContext().getAuthentication();
+        var event=new PedidoEvent(UUID.randomUUID().toString(),1,tipo,pedido.getId(),pedido.getDescripcion(),
+            pedido.getEstado(),pedido.getComentario(),auth==null ? "local-demo" : auth.getName(),Instant.now());
+        event.validate();
+        try {
+            String json=mapper.writeValueAsString(event);
+            // Tres entregas independientes; la caida de RabbitMQ no bloquea Kafka ni viceversa.
+            for (String destination : new String[]{PedidoEvent.BUSINESS_TOPIC,PedidoEvent.AUDIT_TOPIC,"rabbitmq"})
+                repository.save(new OutboxEvent(event.eventId(),pedido.getId(),destination,json));
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException(e); }
+    }
 }

@@ -12,6 +12,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 //Peticiones REST de los pedidos
+@org.springframework.transaction.annotation.Transactional
 @RestController
 @RequestMapping("/pedidos")
 public class PedidoController {

@@ -1,8 +1,5 @@
 name: Backend Deploy
 on:
-  push:
-    branches: [main]
-    paths: ['backend/**', '.github/workflows/backend_deploy.yml']
   workflow_dispatch:
 permissions: { contents: read }
 concurrency: { group: backend-deploy, cancel-in-progress: false }
@@ -14,8 +11,7 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '21', cache: maven }
       - name: Build JAR
-        working-directory: backend
-        run: mvn --batch-mode --no-transfer-progress package
+        run: mvn --batch-mode --no-transfer-progress -pl backend -am package
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -25,7 +21,7 @@ jobs:
       - uses: aws-actions/amazon-ecr-login@v2
       - name: Build y push ECR
         env: { REPO: '${{ vars.ECR_REPO }}' }
-        run: docker build --platform linux/amd64 -t "$REPO:${GITHUB_SHA}" -t "$REPO:latest" backend && docker push "$REPO:${GITHUB_SHA}" && docker push "$REPO:latest"
+        run: docker build --platform linux/amd64 -t "$REPO:${GITHUB_SHA}" -t "$REPO:latest" -f Dockerfile.services --build-arg MODULE=backend . && docker push "$REPO:${GITHUB_SHA}" && docker push "$REPO:latest"
       - name: Obtener task definition y actualizar imagen
         env: { FAMILY: '${{ vars.ECS_SERVICE }}', REPO: '${{ vars.ECR_REPO }}' }
         run: |
