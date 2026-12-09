@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 @Component public class EventListener {
     private final ObjectMapper mapper; private final EventProcessor processor;
     public EventListener(ObjectMapper mapper,EventProcessor processor) { this.mapper=mapper; this.processor=processor; }
+    // Recibe los eventos del topico asignado y convierte el JSON al contrato PedidoEvent.
     @KafkaListener(topics=PedidoEvent.BUSINESS_TOPIC)
     public void receive(String json) throws com.fasterxml.jackson.core.JsonProcessingException {
         processor.process(mapper.readValue(json,PedidoEvent.class));
