@@ -12,9 +12,11 @@ public class PedidoEventProducer {
     private final OutboxRepository repository;
     private final ObjectMapper mapper;
     public PedidoEventProducer(OutboxRepository repository, ObjectMapper mapper) { this.repository=repository; this.mapper=mapper; }
+    // Guarda el evento pendiente dentro de la misma transaccion del pedido.
     @Transactional(propagation=Propagation.MANDATORY)
     public void publicar(String tipo, Pedido pedido) {
         var auth=SecurityContextHolder.getContext().getAuthentication();
+        // Genera un identificador unico para reconocer reentregas del mismo evento.
         var event=new PedidoEvent(UUID.randomUUID().toString(),1,tipo,pedido.getId(),pedido.getDescripcion(),
             pedido.getEstado(),pedido.getComentario(),auth==null ? "local-demo" : auth.getName(),Instant.now());
         event.validate();
