@@ -1,11 +1,13 @@
 name: pedidos360-ev3
 services:
+  # Coordina los brokers y mantiene metadatos del cluster; no almacena los eventos.
   zookeeper:
     image: confluentinc/cp-zookeeper:7.9.11
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
     volumes: [zookeeper-data:/var/lib/zookeeper/data, zookeeper-log:/var/lib/zookeeper/log]
+  # Broker 1: almacena particiones y atiende solicitudes de productores y consumidores.
   kafka-1:
     image: confluentinc/cp-kafka:7.9.11
     restart: unless-stopped
@@ -22,7 +24,9 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      # Cada particion tiene tres copias por defecto, incluido su lider.
       KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      # Con acks=all se necesitan al menos dos replicas sincronizadas para escribir.
       KAFKA_MIN_INSYNC_REPLICAS: 2
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
@@ -32,6 +36,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+  # Broker 2: distribuye la carga y aloja replicas de las particiones.
   kafka-2:
     image: confluentinc/cp-kafka:7.9.11
     restart: unless-stopped
@@ -48,7 +53,9 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      # Cada particion tiene tres copias por defecto, incluido su lider.
       KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      # Con acks=all se necesitan al menos dos replicas sincronizadas para escribir.
       KAFKA_MIN_INSYNC_REPLICAS: 2
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
@@ -58,6 +65,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+  # Broker 3: completa la redundancia del cluster de tres brokers.
   kafka-3:
     image: confluentinc/cp-kafka:7.9.11
     restart: unless-stopped
@@ -74,7 +82,9 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+      # Cada particion tiene tres copias por defecto, incluido su lider.
       KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+      # Con acks=all se necesitan al menos dos replicas sincronizadas para escribir.
       KAFKA_MIN_INSYNC_REPLICAS: 2
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
@@ -84,6 +94,7 @@ services:
       interval: 15s
       timeout: 10s
       retries: 20
+  # Interfaz web para inspeccionar topicos, particiones, brokers, grupos y lag.
   kafka-ui:
     image: provectuslabs/kafka-ui:v0.7.2
     ports: ["127.0.0.1:8090:8080"]
