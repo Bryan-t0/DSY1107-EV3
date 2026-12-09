@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
     @Transactional public void process(PedidoEvent event) {
         event.validate();
         // La misma entrega puede repetirse tras un reinicio; el eventId evita contar dos veces.
+        // Comprueba eventId para no guardar nuevamente un evento ya procesado.
         if (!repository.existsById(event.eventId())) repository.saveAndFlush(new StoredEvent(event));
     }
 }
